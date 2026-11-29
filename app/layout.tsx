@@ -1,4 +1,4 @@
-
+// app/layout.tsx
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Manrope, Newsreader } from "next/font/google";
@@ -16,11 +16,33 @@ const newsreader = Newsreader({
   variable: "--font-newsreader",
 });
 
+// Logos live in public/logos. To change one, replace the file there (keep the same name).
 export const metadata: Metadata = {
-  title: "Chakula — Less deciding. More eating.",
+  title: "PikaPlan — Plan it. Shop it. Cook it.",
   description:
     "A practical Kenyan food decision app for affordable meals, pantry matches and everyday cooking.",
   generator: "v0.app",
+  icons: {
+    icon: [
+      { url: "/logos/favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/logos/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/logos/favicon-48.png", sizes: "48x48", type: "image/png" },
+    ],
+    apple: "/logos/apple-touch-icon-180.png",
+  },
+  openGraph: {
+    title: "PikaPlan — Plan it. Shop it. Cook it.",
+    description:
+      "Real Kenyan meals, planned around the money you have today.",
+    siteName: "PikaPlan",
+    images: [{ url: "/logos/pikaplan-social-card-1200x630.png", width: 1200, height: 630, alt: "PikaPlan" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PikaPlan — Plan it. Shop it. Cook it.",
+    description: "Real Kenyan meals, planned around the money you have today.",
+    images: ["/logos/pikaplan-social-card-1200x630.png"],
+  },
 };
 
 export const viewport: Viewport = {

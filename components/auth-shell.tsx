@@ -7,7 +7,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Carrot,
-  ChefHat,
   Cookie,
   Eye,
   EyeOff,
@@ -72,15 +71,13 @@ function BrandPanel({
         />
         <div aria-hidden className="absolute -right-24 -top-24 -z-10 size-72 rounded-full bg-highlight/25 blur-3xl" />
 
-        <Link
-          href="/"
-          aria-label="Chakula home"
-          className={`relative flex w-fit items-center gap-2.5 rounded-full border border-white/20 bg-white/10 py-1.5 pl-1.5 pr-4 backdrop-blur-md ${ringOnGreen}`}
-        >
-          <span className="flex size-9 items-center justify-center rounded-full bg-[#D8F3E4] text-[#14432E]">
-            <ChefHat className="size-[18px]" />
-          </span>
-          <span className="text-lg font-extrabold tracking-tight">Chakula</span>
+        {/* LOGO: to change it, replace public/logos/pikaplan-lockup-horizontal-dark-transparent.png (same name) */}
+        <Link href="/" aria-label="PikaPlan home" className={`relative -ml-2 w-fit rounded-xl ${ringOnGreen}`}>
+          <img
+            src="/logos/pikaplan-lockup-horizontal-dark-transparent.png"
+            alt="PikaPlan"
+            className="h-12 w-auto"
+          />
         </Link>
 
         <div className="relative">
@@ -163,11 +160,13 @@ export function AuthShell({
             <ArrowLeft className="size-4" />
             Back to home
           </Link>
-          <Link href="/" aria-label="Chakula home" className={`flex items-center gap-2 rounded-full lg:hidden ${ring}`}>
-            <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <ChefHat className="size-[18px]" />
-            </span>
-            <span className="text-lg font-extrabold tracking-tight">Chakula</span>
+          {/* LOGO (mobile): to change it, replace public/logos/pikaplan-lockup-horizontal-light-transparent.png (same name) */}
+          <Link href="/" aria-label="PikaPlan home" className={`flex items-center rounded-full lg:hidden ${ring}`}>
+            <img
+              src="/logos/pikaplan-lockup-horizontal-light-transparent.png"
+              alt="PikaPlan"
+              className="h-9 w-auto"
+            />
           </Link>
         </div>
 
@@ -179,12 +178,13 @@ export function AuthShell({
 
             {/* Reduced padding top/bottom slightly to fit more comfortably */}
             <div className="relative rounded-[2rem] border border-border bg-card px-4 pb-8 pt-10 shadow-[0_30px_80px_-30px_color-mix(in_oklab,var(--primary)_55%,transparent)] sm:px-8 sm:pb-9">
-              <span
+              {/* LOGO (card badge): to change it, replace public/logos/icon-192.png (same name) */}
+              <img
+                src="/logos/icon-192.png"
+                alt=""
                 aria-hidden
-                className="absolute left-1/2 top-0 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background"
-              >
-                <ChefHat className="size-6" />
-              </span>
+                className="absolute left-1/2 top-0 size-14 -translate-x-1/2 -translate-y-1/2 rounded-2xl shadow-lg ring-4 ring-background"
+              />
               {children}
             </div>
           </div>

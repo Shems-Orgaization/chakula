@@ -46,13 +46,9 @@ export function LandingNavbar() {
             scrolled || open ? "shadow-lg" : "shadow-sm"
           }`}
         >
-          {/* LOGO: to change it, replace public/logos/pikaplan-lockup-horizontal-light-transparent.png (same name) */}
-          <Link href="/" aria-label="PikaPlan home" className={`-ml-2 flex items-center rounded-full ${focus}`}>
-            <img
-              src="/logos/pikaplan-lockup-horizontal-light-transparent.png"
-              alt="PikaPlan"
-              className="h-11 w-auto sm:h-14"
-            />
+          {/* LOGO: to change it, replace public/logos/icon-192.png (same name) */}
+          <Link href="/" aria-label="PikaPlan home" className={`flex items-center rounded-xl ${focus}`}>
+            <img src="/logos/icon-192.png" alt="PikaPlan" className="size-10 rounded-xl sm:size-11" />
           </Link>
 
           <ul className="hidden items-center gap-1 rounded-full bg-secondary/70 p-1 md:flex">
