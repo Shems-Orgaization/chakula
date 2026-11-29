@@ -23,10 +23,11 @@ import {
 import { Photo } from "@/components/landing-photo";
 import { LandingNavbar } from "@/components/landing-navbar";
 import { LandingHero } from "@/components/landing-hero";
+import { LandingFooter } from "@/components/landing-footer";
 import { BudgetExplorer } from "@/components/landing-budget";
 import { Lift, Marquee, MotionProvider, Reveal, ScrollProgress } from "@/components/landing-motion";
 import { LANDING_IMAGES } from "@/lib/landing-images";
-import { NAV_LINKS, PREVIEW, WRAP } from "@/lib/landing-shared";
+import { PREVIEW, WRAP } from "@/lib/landing-shared";
 
 const focus =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -82,7 +83,7 @@ const FAQ = [
   { q: "Do I need an account?", a: "Yes. An account keeps your favourites, pantry, plans and shopping lists saved. Sign-up takes a minute and you confirm your email." },
   { q: "How accurate are the costs?", a: "Costs are estimates for the ingredients of the whole recipe at Nairobi prices. Gas or charcoal is not included, and prices vary by market and season. Use them to compare meals and plan a budget, not as a receipt." },
   { q: "Can I add my own recipes?", a: "Yes. Create personal recipes, group them into collections and log every time you cook." },
-  { q: "Does it work on my phone?", a: "Yes. Chakula is built to work on phones, tablets and laptops." },
+  { q: "Does it work on my phone?", a: "Yes. PikaPlan is built to work on phones, tablets and laptops." },
   { q: "Are the recipes checked for allergies?", a: "Not yet. Please read the ingredients before you cook if you have an allergy." },
 ];
 
@@ -112,7 +113,7 @@ function PhoneMockup() {
 
         {/* app header */}
         <div className="mt-3 flex items-center justify-between px-4">
-          <span className="font-serif text-lg font-semibold text-[#3FA06F]">Chakula</span>
+          <span className="font-serif text-lg font-semibold text-[#3FA06F]">PikaPlan</span>
           <div className="flex items-center gap-1.5">
             <span className="flex size-6 items-center justify-center rounded-full border border-white/15 bg-white/5">
               <Search className="size-3" />
@@ -298,7 +299,7 @@ export function LandingPage() {
                       </span>
                       <h3 className="mt-6 text-2xl font-extrabold tracking-tight">Pantry match</h3>
                       <p className="mt-3 leading-7 text-muted-foreground">
-                        Add what is already in your kitchen. Chakula lists what you have and what is missing.
+                        Add what is already in your kitchen. PikaPlan lists what you have and what is missing.
                       </p>
                       <div className="mt-6 flex flex-wrap gap-2">
                         {["Rice", "Onion", "Tomato"].map((item) => (
@@ -712,40 +713,8 @@ export function LandingPage() {
           </section>
         </main>
 
-        {/* FOOTER */}
-        <footer className="border-t border-border bg-card">
-          <div className={`${WRAP} flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between`}>
-            <div className="flex items-center gap-3">
-              <span className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                <ChefHat className="size-5" />
-              </span>
-              <div>
-                <span className="text-lg font-extrabold tracking-tight">Chakula</span>
-                <p className="text-xs text-muted-foreground">Good food, within reach.</p>
-              </div>
-            </div>
-
-            <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-muted-foreground">
-              {NAV_LINKS.map((link) => (
-                <a key={link.href} href={link.href} className="transition hover:text-primary">
-                  {link.label}
-                </a>
-              ))}
-              <Link href="/login" className="transition hover:text-primary">Log in</Link>
-              <Link href="/signup" className="transition hover:text-primary">Sign up</Link>
-            </nav>
-          </div>
-
-          <div
-            className={`${WRAP} flex flex-col gap-3 border-t border-border py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between`}
-          >
-            <p>&copy; {new Date().getFullYear()} Chakula. All rights reserved.</p>
-            <p className="flex gap-4">
-              <Link href="/privacy" className="hover:text-primary">Privacy</Link>
-              <Link href="/terms" className="hover:text-primary">Terms</Link>
-            </p>
-          </div>
-        </footer>
+        {/* FOOTER (its own component: components/landing-footer.tsx) */}
+        <LandingFooter />
       </MotionProvider>
     </div>
   );

@@ -51,12 +51,13 @@ export function Sidebar({
     <>
       {/* DESKTOP RAIL */}
       <aside className="fixed inset-y-0 left-0 z-50 hidden w-[88px] flex-col bg-rail md:flex">
+        {/* LOGO: to change it, replace public/logos/icon-192.png with your own file (same name) */}
         <button
           onClick={() => go("home")}
-          aria-label="Chakula home"
-          className="mx-auto mt-4 flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-md transition hover:scale-105"
+          aria-label="PikaPlan home"
+          className="mx-auto mt-4 flex size-12 shrink-0 items-center justify-center rounded-2xl shadow-md transition hover:scale-105"
         >
-          <UtensilsCrossed className="size-5" strokeWidth={2.2} />
+          <img src="/logos/icon-192.png" alt="PikaPlan" className="size-full object-contain" />
         </button>
 
         <nav
