@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ChefHat, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 import { NAV_LINKS, WRAP } from "@/lib/landing-shared";
 
@@ -46,11 +46,13 @@ export function LandingNavbar() {
             scrolled || open ? "shadow-lg" : "shadow-sm"
           }`}
         >
-          <Link href="/" aria-label="Chakula home" className={`flex items-center gap-2.5 rounded-full ${focus}`}>
-            <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <ChefHat className="size-[18px]" />
-            </span>
-            <span className="text-lg font-extrabold tracking-tight">Chakula</span>
+          {/* LOGO: to change it, replace public/logos/pikaplan-lockup-horizontal-light-transparent.png (same name) */}
+          <Link href="/" aria-label="PikaPlan home" className={`-ml-2 flex items-center rounded-full ${focus}`}>
+            <img
+              src="/logos/pikaplan-lockup-horizontal-light-transparent.png"
+              alt="PikaPlan"
+              className="h-11 w-auto sm:h-14"
+            />
           </Link>
 
           <ul className="hidden items-center gap-1 rounded-full bg-secondary/70 p-1 md:flex">

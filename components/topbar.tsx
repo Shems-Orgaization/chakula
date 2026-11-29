@@ -22,7 +22,7 @@ type TopbarProps = {
 };
 
 const pageTitles: Record<string, string> = {
-  home: "Chakula",
+  home: "PikaPlan",
   browse: "Explore",
   pantry: "My Pantry",
   planner: "Meal Planner",
@@ -107,9 +107,9 @@ export function Topbar({
 
   return (
     <header className="sticky top-0 z-30 border-b border-border/70 bg-background/95 backdrop-blur-xl">
-      <div className="flex h-[72px] items-center gap-3 px-4 sm:gap-5 sm:px-8 lg:px-10">
+      <div className="flex h-18 items-center gap-3 px-4 sm:gap-5 sm:px-8 lg:px-10">
         <h1 className="shrink-0 font-serif text-2xl font-semibold tracking-tight text-primary sm:text-[28px]">
-          {pageTitles[view] ?? "Chakula"}
+          {pageTitles[view] ?? "PikaPlan"}
         </h1>
 
         {/* Search pill (opens Explore) - Hidden on mobile */}
@@ -126,11 +126,11 @@ export function Topbar({
           <button
             type="button"
             onClick={() => openAssistant()}
-            aria-label="Ask Chakula"
+            aria-label="Ask PikaPlan"
             className="flex h-10 items-center gap-2 rounded-xl bg-accent px-3 text-sm font-semibold text-accent-foreground transition hover:opacity-90"
           >
-            <Sparkles className="size-[18px]" />
-            <span className="hidden sm:inline">Ask Chakula</span>
+            <Sparkles className="size-4.5" />
+            <span className="hidden sm:inline">Ask PikaPlan</span>
           </button>
 
           <div className="relative">
@@ -140,7 +140,7 @@ export function Topbar({
               className={iconBtn}
               aria-label="Meal reminders"
             >
-              <Bell className="size-[18px]" />
+              <Bell className="size-4.5" />
               {unreadCount > 0 && (
                 <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-warm text-[9px] font-bold text-white">
                   {unreadCount > 9 ? "9+" : unreadCount}
@@ -165,7 +165,7 @@ export function Topbar({
             className={`${iconBtn} hidden sm:flex`}
             aria-label="Shopping list"
           >
-            <ShoppingBag className="size-[18px]" />
+            <ShoppingBag className="size-4.5" />
             {shoppingCount > 0 && (
               <span className="absolute -right-1.5 -top-1.5 flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
                 {shoppingCount > 99 ? "99+" : shoppingCount}
@@ -176,7 +176,7 @@ export function Topbar({
           {/* Theme Toggle - Hidden on mobile (moved to dropdown) */}
           {onToggleTheme && (
             <button onClick={onToggleTheme} className={`${iconBtn} hidden sm:flex`} aria-label="Toggle theme">
-              {dark ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
+              {dark ? <Sun className="size-4.5" /> : <Moon className="size-4.5" />}
             </button>
           )}
 
