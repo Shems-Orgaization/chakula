@@ -188,7 +188,7 @@ export function LandingHero() {
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-20 -z-10 select-none text-center text-[clamp(5rem,17vw,17rem)] font-black leading-none tracking-tight text-white/[0.07] sm:top-24"
       >
-        CHAKULA
+        PIKAPLAN
       </span>
       <div aria-hidden className="absolute -bottom-10 -left-10 -z-10 h-56 w-40 rotate-25 rounded-[100%_0] bg-[#5CC08F]/30 blur-xl" />
       <div aria-hidden className="absolute -right-10 top-10 -z-10 h-48 w-36 rotate-[-20deg] rounded-[100%_0] bg-[#5CC08F]/20 blur-xl" />
@@ -209,7 +209,7 @@ export function LandingHero() {
             </h1>
 
             <p className="mt-6 max-w-md text-base leading-8 text-white/80 sm:text-lg">
-              Tell Chakula what you can spend. Get familiar Kenyan meals that fit, plan your week, shop smarter and
+              Tell PikaPlan what you can spend. Get familiar Kenyan meals that fit, plan your week, shop smarter and
               cook step by step.
             </p>
 

@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Terms of Use" };
 export default function TermsPage() {
   return (
     <LegalLayout title="Terms of Use">
-      <LegalSection title="Using Chakula">
+      <LegalSection title={`Using ${LEGAL.appName}`}>
         <p>
           {LEGAL.appName} is run by {LEGAL.operator}. By creating an account or using the app you agree to these
           terms and to our Privacy Policy. You must be 18 or older. Keep your password private and tell us if you
