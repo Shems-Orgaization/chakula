@@ -2,7 +2,7 @@
 // Plain data shared by the landing page, navbar and hero (no JSX, safe on server and client).
 
 /* ONE width for the navbar and every section, so everything lines up (Tailwind max-w-7xl = 80rem). */
-export const WRAP = "mx-auto w-full max-w-[100rem] px-4";
+export const WRAP = "mx-auto w-full max-w-[80rem] px-4";
 
 export const NAV_LINKS = [
   { href: "#budget", label: "Budgets" },
