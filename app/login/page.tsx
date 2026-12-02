@@ -1,4 +1,3 @@
-// app/login/page.tsx
 "use client";
 
 import { FormEvent, useEffect, useState, Suspense } from "react";
@@ -28,11 +27,17 @@ function LoginForm() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (searchParams.get("reason") === "idle") {
+    const confirmed = searchParams.get("confirmed");
+    const reason = searchParams.get("reason");
+    const errorParam = searchParams.get("error");
+
+    if (confirmed === "1") {
+      setNotice("Email confirmed successfully. You can now sign in.");
+    } else if (reason === "idle") {
       setNotice(MESSAGES.auth.signOutIdle);
-    } else if (searchParams.get("error") === "auth") {
+    } else if (errorParam === "auth") {
       setNotice(MESSAGES.auth.linkExpired);
-    } else if (searchParams.get("reason") === "expired") {
+    } else if (reason === "expired") {
       setNotice(MESSAGES.auth.sessionExpired);
     }
   }, [searchParams]);
@@ -71,7 +76,11 @@ function LoginForm() {
       </p>
 
       <form onSubmit={submit} className="mt-6 grid gap-4">
-        {notice && <FormMessage kind="info">{notice}</FormMessage>}
+        {notice && (
+          <FormMessage kind={notice.includes("confirmed") ? "success" : "info"}>
+            {notice}
+          </FormMessage>
+        )}
 
         <GoogleButton label="Continue with Google" onError={() => setError(MESSAGES.network.generic)} />
 
@@ -139,7 +148,13 @@ export default function LoginPage() {
       headline="Welcome back to your kitchen."
       text="Sign in to pick up your meals, pantry and plans right where you left off."
     >
-      <Suspense fallback={<div className="flex h-64 items-center justify-center"><Loader2 className="size-8 animate-spin text-accent" /></div>}>
+      <Suspense
+        fallback={
+          <div className="flex h-64 items-center justify-center">
+            <Loader2 className="size-8 animate-spin text-accent" />
+          </div>
+        }
+      >
         <LoginForm />
       </Suspense>
     </AuthShell>

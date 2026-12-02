@@ -24,6 +24,7 @@ import { toast } from "sonner";
 
 import { type Recipe } from "@/lib/recipes";
 import { formatCost } from "@/lib/recommendations";
+import { scaledCost } from "@/lib/budget";
 import { MiniCard } from "@/components/mini-card";
 import { RecipeImage } from "@/components/recipe-image";
 import { apiClient } from "@/lib/api-client";
@@ -50,6 +51,7 @@ interface PlanEntry {
   plan_date: string;
   meal_type: "breakfast" | "lunch" | "dinner";
   recipe_id: string;
+  servings: number;
 }
 
 const SLOTS = [
@@ -64,7 +66,6 @@ const BUDGET_OPTIONS = [100, 200, 300, 500];
 const DAYS_AHEAD = 7;
 
 const kes = (amount: number) => `KES ${amount.toLocaleString("en-KE")}`;
-const averageCost = (r: Recipe) => Math.round((r.estimatedCost.min + r.estimatedCost.max) / 2);
 
 const getGreeting = () => {
   const h = new Date().getHours();
@@ -245,7 +246,9 @@ export function Dashboard({
     () =>
       selectedPlans.reduce((sum, plan) => {
         const recipe = recipeById.get(plan.recipe_id);
-        return recipe ? sum + averageCost(recipe) : sum;
+        if (!recipe) return sum;
+        const c = scaledCost(recipe.estimatedCost, recipe.servings, plan.servings);
+        return sum + Math.round((c.min + c.max) / 2);
       }, 0),
     [selectedPlans, recipeById]
   );

@@ -9,6 +9,7 @@ import {
 import { toast } from "sonner";
 import { Recipe } from "@/lib/recipes";
 import { formatCost } from "@/lib/recommendations";
+import { scaledCost } from "@/lib/budget";
 import { RecipeImage } from "@/components/recipe-image";
 import { apiClient } from "@/lib/api-client";
 import { addToShoppingList } from "@/lib/shopping-actions";
@@ -76,6 +77,7 @@ export function Planner({
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [savingId, setSavingId] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState<{ date: string; slot: string } | null>(null);
   const [pickerSearch, setPickerSearch] = useState("");
 
@@ -130,6 +132,7 @@ export function Planner({
   const addMeal = async (recipeId: string) => {
     if (!pickerOpen || saving) return;
     setSaving(true);
+    setSavingId(recipeId);
 
     const res = await apiClient("/api/plans", {
       method: "POST",
@@ -150,6 +153,7 @@ export function Planner({
       toast.error(res.error);
     }
     setSaving(false);
+    setSavingId(null);
   };
 
   // ----- REMOVE MEAL (Optimistic) -----
@@ -226,10 +230,15 @@ export function Planner({
   };
 
   const totalMeals = plans.length;
-  const totalCost = plans.reduce((sum, p) => {
-    const recipe = catalog.find((r) => r.id === p.recipe_id);
-    return sum + (recipe?.estimatedCost?.max ?? 0);
-  }, 0);
+  const totalCost = plans.reduce(
+    (sum, p) => {
+      const recipe = catalog.find((r) => r.id === p.recipe_id);
+      if (!recipe) return sum;
+      const c = scaledCost(recipe.estimatedCost, recipe.servings, p.servings);
+      return { min: sum.min + c.min, max: sum.max + c.max };
+    },
+    { min: 0, max: 0 },
+  );
 
   const pickerRecipes = useMemo(() => {
     if (!pickerSearch) return catalog.slice(0, 30);
@@ -257,7 +266,7 @@ export function Planner({
             disabled={emptySlots.length === 0 || loading}
             className="flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition hover:opacity-90 disabled:opacity-50"
           >
-            <Sparkles className="size-4" /> Fill with Chakula
+            <Sparkles className="size-4" /> Fill with PikaPlan
           </button>
           <button
             onClick={goToday}
@@ -286,7 +295,7 @@ export function Planner({
         </div>
         <div className="rounded-2xl border border-border bg-card p-5">
           <p className="text-xs uppercase tracking-wider text-muted-foreground">Estimated Cost</p>
-          <p className="mt-2 font-serif text-4xl">≈ KES {totalCost.toLocaleString()}</p>
+          <p className="mt-2 font-serif text-4xl">{formatCost(totalCost)}</p>
         </div>
         <div className="rounded-2xl border border-border bg-card p-5">
           <p className="text-xs uppercase tracking-wider text-muted-foreground">Shopping Items</p>
@@ -508,7 +517,7 @@ export function Planner({
                           {r.totalTime} min · {formatCost(r.estimatedCost)} · {r.difficulty}
                         </p>
                       </div>
-                      {saving && <Loader2 className="size-4 animate-spin text-accent" />}
+                      {savingId === r.id && <Loader2 className="size-4 animate-spin text-accent" />}
                     </button>
                   ))}
                 </div>

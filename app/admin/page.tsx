@@ -43,7 +43,7 @@ export default function AdminPage() {
   return <main className="min-h-screen bg-background px-5 py-8 text-foreground sm:px-8 lg:px-12">
     <div className="mx-auto flex max-w-6xl flex-col gap-8">
       <header className="flex flex-col justify-between gap-5 border-b border-border pb-7 sm:flex-row sm:items-end">
-        <div><p className="eyebrow">Chakula control room</p><h1 className="section-title mt-3">Admin workspace</h1><p className="mt-3 max-w-xl leading-6 text-muted-foreground">Keep the recipe catalogue useful, current, and trustworthy for every home cook.</p></div>
+        <div><p className="eyebrow">PikaPlan control room</p><h1 className="section-title mt-3">Admin workspace</h1><p className="mt-3 max-w-xl leading-6 text-muted-foreground">Keep the recipe catalogue useful, current, and trustworthy for every home cook.</p></div>
         <div className="flex items-center gap-2 rounded-full border border-accent/40 bg-secondary px-4 py-3 text-sm font-semibold"><ShieldCheck className="size-4 text-accent" /> Admin access</div>
       </header>
       {message && <p role="status" className="rounded-2xl border border-accent/40 bg-secondary p-4 text-sm">{message}</p>}

@@ -155,8 +155,8 @@ export function Meals({ catalog, loved, history, open, images = {} }: MealsProps
 
   useEffect(() => {
     const refresh = () => void loadData();
-    window.addEventListener("chakula:data-changed", refresh);
-    return () => window.removeEventListener("chakula:data-changed", refresh);
+    window.addEventListener("PikaPlan:data-changed", refresh);
+    return () => window.removeEventListener("PikaPlan:data-changed", refresh);
   }, []);
 
   useEffect(() => {
@@ -315,7 +315,7 @@ export function Meals({ catalog, loved, history, open, images = {} }: MealsProps
                 onClick={() => openAssistant({ page: "meals", prompt: "Create a recipe draft (create_recipe) for a cheap Kenyan meal I do not have yet, based on my favourites." })}
                 className="flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold transition hover:bg-secondary"
               >
-                <Sparkles className="size-4" /> Draft with Chakula
+                <Sparkles className="size-4" /> Draft with PikaPlan
               </button>
               <button
                 onClick={() => {

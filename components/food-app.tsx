@@ -2,20 +2,20 @@
 "use client";
 
 import useSWR from "swr";
+import type { AuthChangeEvent } from "@supabase/supabase-js";
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, X } from "lucide-react";
+import { Bell, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { createClient as createSupabaseClient } from "@/lib/supabase/client";
 import { type Recipe } from "@/lib/recipes";
-import { rankRecipes, type Match } from "@/lib/recommendations";
 import { Sidebar } from "@/components/sidebar";
 import { Topbar } from "@/components/topbar";
 import { AssistantProvider } from "@/components/assistant-provider";
 import { imageOverrideStorageKey } from "@/lib/image-overrides";
 import { read } from "@/lib/storage";
-import { View, MealType } from "@/lib/types";
+import { View } from "@/lib/types";
 import { apiClient } from "@/lib/api-client";
 import { REMINDERS_ENABLED } from "@/lib/features";
 import { localDateStr } from "@/lib/dates";
@@ -56,6 +56,53 @@ const fetcher = async (url: string) => {
   return res.data;
 };
 
+const defaultReminders = { morning: true, lunch: true, evening: true };
+
+/** Views that have nothing to show without recipes. Explore has its own skeleton. */
+const CATALOG_VIEWS: View[] = ["home", "pantry", "planner", "meals", "surprise"];
+
+interface Session {
+  userId: string;
+  userEmail: string;
+  userName: string;
+  isAdmin: boolean;
+  favorites: string[];
+  history: string[];
+  pantry: string[];
+  shopping: string[];
+  reminders: typeof defaultReminders;
+  imageOverrides: Record<string, string>;
+  userBudget: number;
+}
+
+/*
+ * Every route renders its own <FoodApp />, so React state starts again on each page.
+ * These variables live outside the component: they survive page changes and are
+ * empty again after a full browser reload. They are only written in the browser.
+ */
+let cachedSession: Session | null = null;
+let cachedCatalog: { recipes: Recipe[]; page: number; hasMore: boolean } = { recipes: [], page: 1, hasMore: true };
+let savedPreferences: string | null = null;
+const openedRecipes = new Map<string, Recipe>();
+
+function clearSessionCache() {
+  cachedSession = null;
+  savedPreferences = null;
+  openedRecipes.clear();
+}
+
+function toPreferencesBody(s: Omit<Session, "userId" | "userEmail" | "userName" | "isAdmin">) {
+  return JSON.stringify({
+    favorites: s.favorites,
+    history: s.history,
+    pantry: s.pantry,
+    shopping: s.shopping,
+    reminders: s.reminders,
+    image_overrides: s.imageOverrides,
+    user_budget: s.userBudget,
+  });
+}
+
 export function FoodApp({
   initialView = "home",
   selectedId,
@@ -67,21 +114,22 @@ export function FoodApp({
 }) {
   const router = useRouter();
 
-  const [page, setPage] = useState(1);
-  const [allRecipes, setAllRecipes] = useState<Recipe[]>([]);
-  const [hasMore, setHasMore] = useState(true);
+  const [page, setPage] = useState(cachedCatalog.page);
+  const [allRecipes, setAllRecipes] = useState<Recipe[]>(cachedCatalog.recipes);
+  const [hasMore, setHasMore] = useState(cachedCatalog.hasMore);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [planVersion, setPlanVersion] = useState(0);
   const [shopVersion, setShopVersion] = useState(0);
 
   const {
     data: catalogResponse,
-    isLoading: isCatalogLoading,
     error: catalogError,
+    mutate: mutateCatalog,
   } = useSWR<RecipesResponse>(
     `/api/recipes?page=${page}&limit=200`,
     fetcher,
-    { revalidateOnFocus: false, shouldRetryOnError: false }
+    // Recipes are fetched once, then reused on every page.
+    { revalidateOnFocus: false, shouldRetryOnError: false, revalidateIfStale: false }
   );
 
   useEffect(() => {
@@ -107,40 +155,47 @@ export function FoodApp({
     setIsLoadingMore(false);
   }, [catalogResponse, page]);
 
+  useEffect(() => {
+    cachedCatalog = { recipes: allRecipes, page, hasMore };
+  }, [allRecipes, page, hasMore]);
+
   const catalog = allRecipes;
+  // True until we know what the catalogue contains, so "empty" is never shown too early.
+  const catalogPending =
+    !catalogError && catalog.length === 0 && (!catalogResponse || catalogResponse.recipes.length > 0);
 
-  const [userId, setUserId] = useState<string | null>(null);
-  const [userEmail, setUserEmail] = useState("");
-  const [userName, setUserName] = useState("");
-  const [isAdmin, setIsAdmin] = useState(false);
+  // Each page starts from the cached values, so it has data on its first render.
+  const [userId, setUserId] = useState<string | null>(cachedSession?.userId ?? null);
+  const [userEmail, setUserEmail] = useState(cachedSession?.userEmail ?? "");
+  const [userName, setUserName] = useState(cachedSession?.userName ?? "");
+  const [isAdmin, setIsAdmin] = useState(cachedSession?.isAdmin ?? false);
 
-  const [view, setView] = useState<View>(initialView);
-  const [selected, setSelected] = useState<Recipe | null>(initialRecipe ?? null);
-  const [favorites, setFavorites] = useState<string[]>([]);
-  const [history, setHistory] = useState<string[]>([]);
-  const [pantry, setPantry] = useState<string[]>([]);
-  const [shopping, setShopping] = useState<string[]>([]);
-  const [dark, setDark] = useState(false);
+  // The URL decides the view. Changing page means changing the URL.
+  const view = initialView;
+  const [selected, setSelected] = useState<Recipe | null>(
+    () =>
+      initialRecipe ??
+      cachedCatalog.recipes.find((r) => r.id === selectedId) ??
+      (selectedId ? openedRecipes.get(selectedId) : undefined) ??
+      null
+  );
+  const [favorites, setFavorites] = useState<string[]>(cachedSession?.favorites ?? []);
+  const [history, setHistory] = useState<string[]>(cachedSession?.history ?? []);
+  const [pantry, setPantry] = useState<string[]>(cachedSession?.pantry ?? []);
+  const [shopping, setShopping] = useState<string[]>(cachedSession?.shopping ?? []);
+  // A cached session only exists in the browser, so reading `document` here is safe.
+  const [dark, setDark] = useState(
+    () => cachedSession !== null && document.documentElement.classList.contains("dark")
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
-  const [result, setResult] = useState<Match | null>(null);
-  const [reminders, setReminders] = useState({
-    morning: true,
-    lunch: true,
-    evening: true,
-  });
+  const [reminders, setReminders] = useState(cachedSession?.reminders ?? defaultReminders);
   const [notice, setNotice] = useState<string | null>(null);
-  const [time, setTime] = useState(45);
-  const [mealType, setMealType] = useState<MealType>();
-  const [mounted, setMounted] = useState(false);
-  const [imageOverrides, setImageOverrides] = useState<Record<string, string>>({});
-
-  const [userBudget, setUserBudget] = useState<number>(() => {
-    if (typeof window === "undefined") return 250;
-    const saved = localStorage.getItem(store.budget);
-    return saved ? Number(saved) : 250;
-  });
+  const [mounted, setMounted] = useState(cachedSession !== null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [imageOverrides, setImageOverrides] = useState<Record<string, string>>(cachedSession?.imageOverrides ?? {});
+  const [userBudget, setUserBudget] = useState<number>(cachedSession?.userBudget ?? 250);
 
   useEffect(() => {
     if (mounted) {
@@ -154,7 +209,11 @@ export function FoodApp({
   const setGlobalImage = useCallback((id: string, url: string | null) => {
     setAllRecipes((prev) => prev.map((r) => (r.id === id ? { ...r, image: url } : r)));
     setSelected((s) => (s && s.id === id ? { ...s, image: url } : s));
-  }, []);
+    void mutateCatalog(
+      (res) => res && { ...res, recipes: res.recipes.map((r) => (r.id === id ? { ...r, image: url } : r)) },
+      { revalidate: false }
+    );
+  }, [mutateCatalog]);
 
   const firedReminders = useRef<Set<string>>(new Set());
 
@@ -169,16 +228,30 @@ export function FoodApp({
   }, []);
 
   useEffect(() => {
+    const supabase = createSupabaseClient();
+    const { data } = supabase.auth.onAuthStateChange((event: AuthChangeEvent) => {
+      if (event === "SIGNED_OUT") clearSessionCache();
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
     let active = true;
     (async () => {
       const supabase = createSupabaseClient();
       const { data } = await supabase.auth.getUser();
       if (!data.user) {
+        clearSessionCache();
         router.replace("/login");
         return;
       }
       if (!active) return;
 
+      // Already loaded for this user on an earlier page: nothing to fetch again.
+      if (cachedSession?.userId === data.user.id) return;
+
+      clearSessionCache();
+      setMounted(false);
       setUserId(data.user.id);
       setIsAdmin(data.user.app_metadata?.role === "admin");
       setUserEmail(data.user.email || "");
@@ -188,89 +261,90 @@ export function FoodApp({
         apiClient("/api/preferences"),
         apiClient("/api/shopping"),
       ]);
+      if (!active) return;
 
-      const prefs = prefsRes.ok ? prefsRes.data.preferences : null;
-      const shoppingData = shoppingRes.ok ? shoppingRes.data : null;
-
-      if (prefs) {
-        setFavorites(prefs.favorites ?? read(store.favorites, []));
-        setHistory(prefs.history ?? read(store.history, []));
-        setPantry(prefs.pantry ?? read(store.pantry, []));
-        setReminders(prefs.reminders ?? read(store.reminders, { morning: true, lunch: true, evening: true }));
-        setImageOverrides(prefs.image_overrides ?? read(imageOverrideStorageKey, {}));
-        if (prefs.user_budget) setUserBudget(prefs.user_budget);
-      } else {
-        setFavorites(read(store.favorites, []));
-        setHistory(read(store.history, []));
-        setPantry(read(store.pantry, []));
-        setReminders(read(store.reminders, { morning: true, lunch: true, evening: true }));
-        setImageOverrides(read(imageOverrideStorageKey, {}));
+      // Stop here on failure. Continuing with empty values would save them over the user's data.
+      if (!prefsRes.ok) {
+        setLoadFailed(true);
+        return;
       }
 
-      setShopping(
-        shoppingData?.items?.map((item: { ingredient_name: string }) => item.ingredient_name) ??
-          prefs?.shopping ??
-          read(store.shopping, [])
-      );
+      const prefs = prefsRes.data.preferences;
+      const shoppingData = shoppingRes.ok ? shoppingRes.data : null;
+      const savedBudget = localStorage.getItem(store.budget);
 
+      const loaded = {
+        favorites: prefs?.favorites ?? read(store.favorites, []),
+        history: prefs?.history ?? read(store.history, []),
+        pantry: prefs?.pantry ?? read(store.pantry, []),
+        reminders: prefs?.reminders ?? read(store.reminders, defaultReminders),
+        imageOverrides: prefs?.image_overrides ?? read(imageOverrideStorageKey, {}),
+        userBudget: prefs?.user_budget || (savedBudget ? Number(savedBudget) : 250),
+        shopping:
+          shoppingData?.items
+            ?.filter((item: { checked: boolean }) => !item.checked)
+            .map((item: { ingredient_name: string }) => item.ingredient_name) ??
+          prefs?.shopping ??
+          read(store.shopping, []),
+      };
+
+      // A new user has no saved row yet, so their first values must be saved.
+      savedPreferences = prefs ? toPreferencesBody(loaded) : null;
+
+      setFavorites(loaded.favorites);
+      setHistory(loaded.history);
+      setPantry(loaded.pantry);
+      setReminders(loaded.reminders);
+      setImageOverrides(loaded.imageOverrides);
+      setUserBudget(loaded.userBudget);
+      setShopping(loaded.shopping);
       setMounted(true);
     })();
 
     return () => { active = false; };
   }, [router]);
 
+  // Keep the cache up to date for the next page.
   useEffect(() => {
     if (!mounted || !userId) return;
+    cachedSession = {
+      userId, userEmail, userName, isAdmin,
+      favorites, history, pantry, shopping, reminders, imageOverrides, userBudget,
+    };
+  }, [
+    mounted, userId, userEmail, userName, isAdmin,
+    favorites, history, pantry, shopping, reminders, imageOverrides, userBudget,
+  ]);
 
+  useEffect(() => {
+    if (!mounted) return;
     document.documentElement.classList.toggle("dark", dark);
     document.documentElement.style.colorScheme = dark ? "dark" : "light";
-    localStorage.setItem("food-theme", JSON.stringify(dark ? "dark" : "light"));
+    localStorage.setItem(store.theme, JSON.stringify(dark ? "dark" : "light"));
+  }, [dark, mounted]);
+
+  // Save only real changes. A save interrupted by a page change is picked up by the next page.
+  useEffect(() => {
+    if (!mounted || !userId) return;
+    const body = toPreferencesBody({
+      favorites, history, pantry, shopping, reminders, imageOverrides, userBudget,
+    });
+    if (body === savedPreferences) return;
 
     const timer = setTimeout(() => {
-      void apiClient("/api/preferences", {
-        method: "PATCH",
-        body: JSON.stringify({
-          favorites,
-          history,
-          pantry,
-          shopping,
-          reminders,
-          image_overrides: imageOverrides,
-          user_budget: userBudget,
-        }),
-      }).then(res => {
-        if (!res.ok && res.status !== 401) {
-          toast.error("Failed to sync preferences to the cloud. Your changes are saved locally.");
+      savedPreferences = body;
+      void apiClient("/api/preferences", { method: "PATCH", body }).then(res => {
+        if (res.ok) return;
+        savedPreferences = null;
+        if (res.status !== 401) {
+          toast.error("Failed to save your latest change. Please check your connection.");
         }
       });
     }, 700);
     return () => clearTimeout(timer);
   }, [
-    favorites, history, pantry, shopping, dark, reminders, imageOverrides, userBudget, mounted, userId,
+    favorites, history, pantry, shopping, reminders, imageOverrides, userBudget, mounted, userId,
   ]);
-
-  useEffect(() => {
-    if (view !== "shopping" || !userId) return;
-    (async () => {
-      const listsRes = await apiClient("/api/shopping-lists");
-      if (!listsRes.ok) return;
-
-      const lists: any[] = listsRes.data.lists ?? [];
-      const todayStr = localDateStr();
-      const isActive = (l: any) =>
-        l.end_date ? l.start_date <= todayStr && todayStr <= l.end_date : l.start_date === todayStr;
-      const listId = lists.find(isActive)?.id ?? lists[0]?.id;
-
-      if (!listId) { setShopping([]); return; }
-
-      const itemsRes = await apiClient(`/api/shopping?list_id=${listId}`);
-      if (itemsRes.ok) {
-        setShopping(
-          (itemsRes.data.items ?? []).filter((i: any) => !i.checked).map((i: any) => i.ingredient_name)
-        );
-      }
-    })();
-  }, [view, userId]);
 
   useEffect(() => {
     if (!REMINDERS_ENABLED || !mounted || !userId) return;
@@ -286,7 +360,7 @@ export function FoodApp({
       const now = new Date();
       const today = now.getDay() === 0 ? 7 : now.getDay();
       const currentMinutes = now.getHours() * 60 + now.getMinutes();
-      const todayStr = now.toISOString().split("T")[0];
+      const todayStr = localDateStr(now);
 
       for (const setting of settings) {
         if (!setting.enabled) continue;
@@ -347,28 +421,34 @@ export function FoodApp({
   }, [mounted, userId]);
 
   useEffect(() => {
-    async function loadRecipe() {
-      if (initialView === "detail" && selectedId) {
-        if (initialRecipe) return;
-        let found = catalog.find((r) => r.id === selectedId);
-        if (found) { setSelected(found); setView("detail"); return; }
-
-        const res = await apiClient(`/api/recipes/${selectedId}`);
-        if (res.ok) {
-          setSelected(res.data);
-          setView("detail");
-        } else {
-          setView("browse");
-          router.push("/explore");
-        }
-      }
+    if (initialView !== "detail" || !selectedId || selected) return;
+    const found = catalog.find((r) => r.id === selectedId);
+    if (found) {
+      setSelected(found);
+      return;
     }
-    if (selectedId && (catalog.length > 0 || initialView === "detail")) loadRecipe();
-  }, [initialView, selectedId, catalog, router, initialRecipe]);
 
-  const open = (recipe: Recipe) => { setSelected(recipe); setView("detail"); router.push(`/recipe/${recipe.id}`); };
-  const toggle = (id: string) => setFavorites((current) => current.includes(id) ? current.filter((v) => v !== id) : [...current, id]);
+    let active = true;
+    (async () => {
+      const res = await apiClient(`/api/recipes/${selectedId}`);
+      if (!active) return;
+      if (res.ok) setSelected(res.data);
+      else router.replace("/explore");
+    })();
+    return () => { active = false; };
+  }, [initialView, selectedId, selected, catalog, router]);
+
+  const open = (recipe: Recipe) => {
+    openedRecipes.set(recipe.id, recipe);
+    router.push(`/recipe/${recipe.id}`);
+  };
+  // Changes made before the saved data arrives would be overwritten, so they are ignored.
+  const toggle = (id: string) => {
+    if (!mounted) return;
+    setFavorites((current) => current.includes(id) ? current.filter((v) => v !== id) : [...current, id]);
+  };
   const cook = (recipe: Recipe) => {
+    if (!mounted) return;
     setHistory((current) => [recipe.id, ...current.filter((v) => v !== recipe.id)].slice(0, 20));
   };
 
@@ -382,16 +462,9 @@ export function FoodApp({
 
   const loved = favorites.map((id) => catalog.find((r) => r.id === id)).filter(Boolean) as Recipe[];
 
-  const recommend = (type?: MealType) => {
-    const ranked = rankRecipes(catalog, { budget: userBudget, maxTime: time, pantry, bachelor: false, mealType: type }, {});
-    setResult(ranked[0] ?? null);
-    setView("surprise");
-  };
-
   // ----- NAVIGATION -----
   const nav = (next: View | string) => {
     const target = next as View;
-    setView(target);
     setMobileOpen(false);
 
     const paths: Partial<Record<View, string>> = {
@@ -411,7 +484,7 @@ export function FoodApp({
   const contentOffset = "md:pl-[88px]";
 
   const TopbarComponent = Topbar as any;
-  const dashboardKey = `home-${history.length}-${favorites.length}-${pantry.length}-${view}-${userBudget}-${planVersion}`;
+  const waiting = view === "detail" ? !selected : !mounted || (CATALOG_VIEWS.includes(view) && catalogPending);
 
   return (
     <AssistantProvider
@@ -457,32 +530,48 @@ export function FoodApp({
           />
 
           <main className="w-full px-4 pb-28 pt-6 sm:px-6 md:pb-10 lg:px-8 lg:pt-8">
-            {view === "home" && (
-              <Dashboard
-                key={dashboardKey}
-                recipes={catalog}
-                onNavigate={nav}
-                onRecommend={(type?: string) => recommend(type as MealType)}
-                loved={loved}
-                open={open}
-                pantry={pantry}
-                reminders={reminders}
-                setReminders={setReminders}
-                images={viewImages}
-                userBudget={userBudget}
-                setUserBudget={setUserBudget}
-              />
-            )}
+            {loadFailed && view !== "detail" ? (
+              <div role="alert" className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border bg-card p-10 text-center">
+                <p className="font-serif text-xl">We couldn&apos;t load your data.</p>
+                <button type="button" onClick={() => window.location.reload()} className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground hover:opacity-90">
+                  Try again
+                </button>
+              </div>
+            ) : waiting ? (
+              <div role="status" className="flex justify-center py-20">
+                <Loader2 className="size-8 animate-spin text-accent" />
+                <span className="sr-only">Loading…</span>
+              </div>
+            ) : (
+              <>
+              {view === "home" && (
+                <Dashboard
+                  key={`home-${planVersion}`}
+                  recipes={catalog}
+                  onNavigate={nav}
+                  onRecommend={() => nav("surprise")}
+                  loved={loved}
+                  open={open}
+                  pantry={pantry}
+                  reminders={reminders}
+                  setReminders={setReminders}
+                  images={viewImages}
+                  userBudget={userBudget}
+                  setUserBudget={setUserBudget}
+                />
+              )}
 
-            {view === "browse" && <Explore recipes={browse} query={query} setQuery={setQuery} category={category} setCategory={setCategory} favorite={favorites} toggle={toggle} open={open} pantry={pantry} userBudget={userBudget} images={viewImages} hasMore={hasMore} isLoadingMore={isLoadingMore} onLoadMore={loadMore} totalLoaded={allRecipes.length} loading={isCatalogLoading} />}
-            {view === "pantry" && <Pantry recipes={catalog} pantry={pantry} setPantry={setPantry} open={open} shopping={shopping} setShopping={setShopping} images={viewImages} />}
-            {view === "surprise" && <Surprise catalog={catalog} onCook={cook} open={open} images={viewImages} onSave={toggle} favorites={favorites} defaultBudget={userBudget} />}
-            {view === "detail" && selected && <Detail key={selected.id} recipe={selected} catalog={catalog} pantry={pantry} favorite={favorites.includes(selected.id)} toggle={() => toggle(selected.id)} cook={() => cook(selected)} open={open} images={viewImages} onImageChange={setImageOverrides} onGlobalImageChange={setGlobalImage} canEditImage={process.env.NEXT_PUBLIC_RECIPE_IMAGE_MODE !== "global" || isAdmin} />}
-            {view === "planner" && <Planner key={`planner-${planVersion}`} recipes={catalog} open={open} shopping={shopping} setShopping={setShopping} pantry={pantry} images={viewImages} />}
-            {view === "meals" && <Meals catalog={catalog} loved={loved} history={history} open={open} images={viewImages} />}
-            {view === "shopping" && <Shopping key={`shopping-${shopVersion}`} items={shopping} setItems={setShopping} />}
-            {view === "profile" && <ProfileComponent />}
-            {view === "settings" && <SettingsComponent userBudget={userBudget} setUserBudget={setUserBudget} dark={dark} setDark={setDark} />}
+              {view === "browse" && <Explore recipes={browse} query={query} setQuery={setQuery} category={category} setCategory={setCategory} favorite={favorites} toggle={toggle} open={open} pantry={pantry} userBudget={userBudget} images={viewImages} hasMore={hasMore} isLoadingMore={isLoadingMore} onLoadMore={loadMore} totalLoaded={allRecipes.length} loading={catalogPending} />}
+              {view === "pantry" && <Pantry recipes={catalog} pantry={pantry} setPantry={setPantry} open={open} shopping={shopping} setShopping={setShopping} images={viewImages} />}
+              {view === "surprise" && <Surprise catalog={catalog} onCook={cook} open={open} images={viewImages} onSave={toggle} favorites={favorites} defaultBudget={userBudget} />}
+              {view === "detail" && selected && <Detail key={selected.id} recipe={selected} catalog={catalog} pantry={pantry} favorite={favorites.includes(selected.id)} toggle={() => toggle(selected.id)} cook={() => cook(selected)} open={open} images={viewImages} onImageChange={setImageOverrides} onGlobalImageChange={setGlobalImage} canEditImage={process.env.NEXT_PUBLIC_RECIPE_IMAGE_MODE !== "global" || isAdmin} />}
+              {view === "planner" && <Planner key={`planner-${planVersion}`} recipes={catalog} open={open} shopping={shopping} setShopping={setShopping} pantry={pantry} images={viewImages} />}
+              {view === "meals" && <Meals catalog={catalog} loved={loved} history={history} open={open} images={viewImages} />}
+              {view === "shopping" && <Shopping key={`shopping-${shopVersion}`} items={shopping} setItems={setShopping} />}
+              {view === "profile" && <ProfileComponent />}
+              {view === "settings" && <SettingsComponent userBudget={userBudget} setUserBudget={setUserBudget} dark={dark} setDark={setDark} />}
+              </>
+            )}
           </main>
         </div>
         {notice && (

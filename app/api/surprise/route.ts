@@ -117,7 +117,7 @@ export async function GET(request: NextRequest) {
       if (pantryMatches.length >= 3) reasons.push(`${pantryMatches.length} ingredients in pantry`);
       if (r.total_time_minutes <= 30) reasons.push("Quick to cook");
       if (r.cost_min_kes <= 150) reasons.push("Budget-friendly");
-      if (excludeIds.has(r.id)) reasons.push("Fresh pick");
+      if (!excludeIds.has(r.id)) reasons.push("Fresh pick");
 
       return {
         recipe: {

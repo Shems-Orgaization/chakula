@@ -63,8 +63,8 @@ export function Topbar({
   useEffect(() => {
     loadUser();
     const handleDataChange = () => loadUser();
-    window.addEventListener("chakula:data-changed", handleDataChange);
-    return () => window.removeEventListener("chakula:data-changed", handleDataChange);
+    window.addEventListener("PikaPlan:data-changed", handleDataChange);
+    return () => window.removeEventListener("PikaPlan:data-changed", handleDataChange);
   }, []);
 
   useEffect(() => {
@@ -90,7 +90,7 @@ export function Topbar({
   async function logout() {
     try {
       await createClient().auth.signOut();
-      document.cookie = "chakula-last-active=; Max-Age=0; path=/";
+      document.cookie = "PikaPlan-last-active=; Max-Age=0; path=/";
       router.replace("/login");
       router.refresh();
     } catch (e) {

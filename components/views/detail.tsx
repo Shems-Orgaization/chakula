@@ -300,7 +300,7 @@ export function Detail({
             )}
             <button type="button" onClick={() => openAssistant({ page: "detail" })} className={secondaryBtn}>
               <Sparkles className="size-4" />
-              Ask Chakula
+              Ask PikaPlan
             </button>
           </div>
         </div>
@@ -455,9 +455,9 @@ export function Detail({
         type="button"
         onClick={() => void handleStartCooking()}
         disabled={loggingCook}
-        className="fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-accent-foreground shadow-lg md:hidden"
+        className="fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-accent-foreground shadow-lg disabled:opacity-60 md:hidden"
       >
-        <UtensilsCrossed className="size-4" />
+        {loggingCook ? <Loader2 className="size-4 animate-spin" /> : <UtensilsCrossed className="size-4" />}
         Let&apos;s cook
       </button>
 

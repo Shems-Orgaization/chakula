@@ -2,7 +2,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const INACTIVITY_COOKIE = "chakula-last-active";
+const INACTIVITY_COOKIE = "PikaPlan-last-active";
 // 30 Days in milliseconds
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 // 30 Days in seconds (for the cookie maxAge)

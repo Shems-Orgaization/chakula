@@ -328,7 +328,7 @@ export function Explore({
             className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold hover:bg-secondary"
           >
             <Sparkles className="size-4" />
-            Ask Chakula
+            Ask PikaPlan
           </button>
         </div>
       ) : (

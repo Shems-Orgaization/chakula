@@ -33,7 +33,7 @@ export const MESSAGES = {
   network: {
     offline: "You're offline. Check your connection and try again.",
     timeout: "That took too long. Check your connection and try again.",
-    unreachable: "We couldn't reach Chakula. Check your connection and try again.",
+    unreachable: "We couldn't reach PikaPlan. Check your connection and try again.",
     generic: "Something went wrong on our side. Please try again.",
   },
   actions: {

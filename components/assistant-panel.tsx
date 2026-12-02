@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { Check, Send, Sparkles, Undo2, X } from "lucide-react";
+import { Check, Loader2, Send, Sparkles, Undo2, X } from "lucide-react";
 import { formatCost } from "@/lib/recommendations";
 import type {
   AssistantAction,
@@ -33,7 +33,7 @@ const LABEL: Record<AssistantPage, string> = {
   shopping: "Shopping",
   surprise: "Surprise me",
   meals: "My meals",
-  other: "Chakula",
+  other: "PikaPlan",
 };
 
 function filterSummary(f: ExploreFilters) {
@@ -154,6 +154,7 @@ type Props = {
   loading: boolean;
   budget: number;
   done: Record<string, "applied" | "undone">;
+  pending: Record<string, boolean>;
   canUndo: (key: string) => boolean;
   onClose: () => void;
   onSend: (text: string) => void;
@@ -168,6 +169,7 @@ export function AssistantPanel({
   loading,
   budget,
   done,
+  pending,
   canUndo,
   onClose,
   onSend,
@@ -210,7 +212,7 @@ export function AssistantPanel({
       <div
         ref={dialogRef}
         role="dialog"
-        aria-label="Ask Chakula assistant"
+        aria-label="Ask PikaPlan assistant"
         tabIndex={-1}
         onKeyDown={(e) => {
           if (e.key === "Escape") {
@@ -225,7 +227,7 @@ export function AssistantPanel({
             <Sparkles className="size-[18px]" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="font-serif text-lg font-semibold leading-tight text-primary">Ask Chakula</p>
+            <p className="font-serif text-lg font-semibold leading-tight text-primary">Ask PikaPlan</p>
             <p className="text-xs text-muted-foreground">{LABEL[page]}</p>
           </div>
           <button
@@ -241,7 +243,7 @@ export function AssistantPanel({
         <div role="log" aria-live="polite" className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
           {messages.length === 0 && !loading && (
             <p className="text-sm text-muted-foreground">
-              Ask about meals, ingredients or your budget. Answers use Chakula recipes.
+              Ask about meals, ingredients or your budget. Answers use PikaPlan recipes.
             </p>
           )}
           {messages.map((m) => (
@@ -327,9 +329,18 @@ export function AssistantPanel({
                       <button
                         type="button"
                         onClick={() => onApply(key, a)}
-                        className="shrink-0 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition hover:opacity-90"
+                        disabled={!!pending[key]}
+                        aria-busy={!!pending[key]}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition hover:opacity-90 disabled:cursor-wait disabled:opacity-70"
                       >
-                        Apply
+                        {pending[key] ? (
+                          <>
+                            <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                            Applying…
+                          </>
+                        ) : (
+                          "Apply"
+                        )}
                       </button>
                     )}
                   </div>
@@ -343,7 +354,12 @@ export function AssistantPanel({
               <div className="h-12 w-full animate-pulse rounded-xl bg-secondary" />
             </div>
           )}
-          {loading && <p className="sr-only">Thinking</p>}
+          {loading && (
+            <p className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+              PikaPlan is thinking…
+            </p>
+          )}
           <div ref={endRef} />
         </div>
 
@@ -363,7 +379,7 @@ export function AssistantPanel({
           </div>
           <div className="flex items-end gap-2 rounded-2xl border border-border bg-background p-2">
             <label htmlFor="assistant-input" className="sr-only">
-              Message Chakula
+              Message PikaPlan
             </label>
             <textarea
               id="assistant-input"
@@ -383,7 +399,7 @@ export function AssistantPanel({
               aria-label="Send"
               className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground transition hover:opacity-90 disabled:opacity-60"
             >
-              <Send className="size-4" />
+              {loading ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
             </button>
           </div>
         </div>
