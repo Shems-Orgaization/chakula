@@ -207,6 +207,7 @@ export async function PATCH(request: NextRequest) {
   if (body.checked !== undefined) {
     if (typeof body.checked !== "boolean") return errJson("checked invalid", "checked_invalid", 400);
     updates.checked = body.checked;
+    updates.checked_at = body.checked ? new Date().toISOString() : null;
   }
   if (body.ingredient_name !== undefined) {
     if (typeof body.ingredient_name !== "string" || !body.ingredient_name.trim()) {

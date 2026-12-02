@@ -24,6 +24,7 @@ import { Photo } from "@/components/landing-photo";
 import { LandingNavbar } from "@/components/landing-navbar";
 import { LandingHero } from "@/components/landing-hero";
 import { LandingFooter } from "@/components/landing-footer";
+import { ExpiredConfirmationModal } from "@/components/expired-confirmation-modal";
 import { BudgetExplorer } from "@/components/landing-budget";
 import { Lift, Marquee, MotionProvider, Reveal, ScrollProgress } from "@/components/landing-motion";
 import { LANDING_IMAGES } from "@/lib/landing-images";
@@ -196,6 +197,7 @@ function PhoneMockup() {
 export function LandingPage() {
   return (
     <div className="force-light min-h-screen overflow-x-clip bg-background text-foreground bg-[radial-gradient(color-mix(in_oklab,var(--primary)_16%,transparent)_1.2px,transparent_1.2px)] bg-size-[26px_26px]">
+     <ExpiredConfirmationModal />
       <MotionProvider>
         <ScrollProgress />
         <LandingNavbar />

@@ -141,7 +141,7 @@ export function BudgetExplorer() {
         </AnimatePresence>
 
         <p className="mt-5 text-sm leading-6 text-muted-foreground">
-          A sample of what fits. Chakula shows every meal in your budget, with ingredients and steps.{" "}
+          A sample of what fits. PikaPlan shows every meal in your budget, with ingredients and steps.{" "}
           <Link href="/signup" className="font-semibold text-accent hover:underline">
             Create a free account
           </Link>

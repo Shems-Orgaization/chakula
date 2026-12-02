@@ -1,8 +1,8 @@
-# Chakula — System Documentation
+# PikaPlan — System Documentation
 
 ## 1. Product overview
 
-Chakula is a Kenyan food decision app. It helps an authenticated user decide what to cook, discover familiar meals, match recipes to pantry ingredients, plan weekday meals, save favorites, build a shopping list, and enter a step-by-step cook mode.
+PikaPlan is a Kenyan food decision app. It helps an authenticated user decide what to cook, discover familiar meals, match recipes to pantry ingredients, plan weekday meals, save favorites, build a shopping list, and enter a step-by-step cook mode.
 
 The app now uses Supabase Auth, Postgres, and private Supabase Storage for authentication, synchronized user preferences, a database-backed recipe catalogue, reviews, feedback, sharing, dietary profiles, meal plans, and user-owned recipe photos. The client consumes published recipes through `/api/recipes`; user-owned state is loaded from and persisted to Supabase after login. Custom images are uploaded through a server route to the private `recipe-images` bucket and the returned signed URL is saved in the user preference record.
 
@@ -271,7 +271,7 @@ Supabase is the backend boundary for identity and user-owned application state.
 
 ### Database schema
 
-The migration `create_chakula_user_data` creates:
+The migration `create_PikaPlan_user_data` creates:
 
 - `public.profiles`: one profile per auth user, linked to `auth.users(id)` with cascade deletion.
 - `public.user_preferences`: one row per user containing favorites, cooking history, pantry, shopping list, reminders, image overrides, and `updated_at`.

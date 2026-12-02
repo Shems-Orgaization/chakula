@@ -1,4 +1,3 @@
-// components/auth-shell.tsx
 "use client";
 
 import Link from "next/link";
@@ -58,7 +57,6 @@ function BrandPanel({
 
   return (
     <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-[100dvh] lg:self-start lg:p-4">
-      {/* Inset rounded panel: a full food photo under a green-to-dark fade, so the text always reads. */}
       <div className="relative isolate flex h-full flex-col justify-between gap-6 overflow-hidden rounded-[2rem] bg-[#0F2E21] p-8 text-white shadow-2xl ring-1 ring-black/5 xl:p-10">
         <Photo
           srcs={LANDING_IMAGES[art.photo]}
@@ -71,7 +69,6 @@ function BrandPanel({
         />
         <div aria-hidden className="absolute -right-24 -top-24 -z-10 size-72 rounded-full bg-highlight/25 blur-3xl" />
 
-        {/* LOGO: to change it, replace public/logos/pikaplan-lockup-horizontal-dark-transparent.png (same name) */}
         <Link href="/" aria-label="PikaPlan home" className={`relative -ml-2 w-fit rounded-xl ${ringOnGreen}`}>
           <img
             src="/logos/pikaplan-lockup-horizontal-dark-transparent.png"
@@ -111,7 +108,6 @@ function BrandPanel({
   );
 }
 
-/** Soft line-art food doodles around the form card (wide screens only). */
 function Doodles() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 hidden sm:block lg:hidden xl:block">
@@ -138,11 +134,9 @@ export function AuthShell({
   children: ReactNode;
 }) {
   return (
-    // Locked to screen height, hiding overflow.
     <main className="h-[100dvh] overflow-hidden bg-background text-foreground lg:grid lg:grid-cols-[1.05fr_1fr]">
       <BrandPanel variant={variant} headline={headline} text={text} />
 
-      {/* Form side */}
       <section className="relative isolate flex h-[100dvh] flex-col overflow-hidden px-3 pb-4 pt-4 sm:px-8 lg:px-12">
         <div
           aria-hidden
@@ -160,7 +154,6 @@ export function AuthShell({
             <ArrowLeft className="size-4" />
             Back to home
           </Link>
-          {/* LOGO (mobile): to change it, replace public/logos/pikaplan-lockup-horizontal-light-transparent.png (same name) */}
           <Link href="/" aria-label="PikaPlan home" className={`flex items-center rounded-full lg:hidden ${ring}`}>
             <img
               src="/logos/pikaplan-lockup-horizontal-light-transparent.png"
@@ -170,15 +163,12 @@ export function AuthShell({
           </Link>
         </div>
 
-        {/* Reduced py-12 to py-4 to remove vertical scrolling */}
         <div className="flex min-h-0 flex-1 items-center justify-center py-4">
           <div className="relative isolate w-full max-w-md">
             <div aria-hidden className="absolute -right-5 -top-5 -z-10 size-40 rotate-12 rounded-[2.5rem] bg-highlight/70" />
             <div aria-hidden className="absolute -bottom-6 -left-6 -z-10 size-44 rounded-full bg-primary/15" />
 
-            {/* Reduced padding top/bottom slightly to fit more comfortably */}
             <div className="relative rounded-[2rem] border border-border bg-card px-4 pb-8 pt-10 shadow-[0_30px_80px_-30px_color-mix(in_oklab,var(--primary)_55%,transparent)] sm:px-8 sm:pb-9">
-              {/* LOGO (card badge): to change it, replace public/logos/icon-192.png (same name) */}
               <img
                 src="/logos/icon-192.png"
                 alt=""
@@ -314,9 +304,8 @@ export function SubmitButton({
   );
 }
 
-// ---------- Optional sign-in helpers ----------
+// ---------- Optional Google helper (unchanged) ----------
 
-/** True only when NEXT_PUBLIC_GOOGLE_AUTH_ENABLED is "true" (set it after Google is enabled in Supabase). */
 export const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
 
 export function GoogleButton({

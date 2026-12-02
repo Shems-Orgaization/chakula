@@ -40,7 +40,7 @@ export function AssistantPage() {
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col gap-8 px-5 py-12 lg:py-20">
       <div>
         <p className="eyebrow text-accent flex items-center gap-2">
-          <Sparkles className="size-4" /> Chakula Assistant
+          <Sparkles className="size-4" /> PikaPlan Assistant
         </p>
         <h1 className="section-title mt-3">Make something good from what you have.</h1>
         <p className="mt-4 max-w-2xl leading-7 text-muted-foreground">
@@ -68,7 +68,7 @@ export function AssistantPage() {
       </div>
 
       <form onSubmit={submit} className="panel flex flex-col gap-3 sm:flex-row p-4 rounded-2xl border border-border bg-card">
-        <label className="sr-only" htmlFor="assistant-message">Ask Chakula Assistant</label>
+        <label className="sr-only" htmlFor="assistant-message">Ask PikaPlan Assistant</label>
         <textarea 
           id="assistant-message" 
           className="min-h-24 flex-1 resize-none bg-transparent px-2 py-2 outline-none text-sm placeholder:text-muted-foreground" 

@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 const ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const COLOR_RE = /^[a-zA-Z]{1,20}$/;
-const PERIOD_TYPES = ["today", "week", "month", "custom"] as const;
+const PERIOD_TYPES = ["today", "week", "month", "custom", "event"] as const;
 const MAX_LISTS = 100;
 const MAX_BUDGET = 10_000_000;
 

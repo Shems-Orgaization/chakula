@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Sparkles, X } from "lucide-react";
+import { Loader2, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 import { addToShoppingList } from "@/lib/shopping-actions";
 import { Recipe } from "@/lib/recipes";
@@ -32,6 +32,7 @@ export function Pantry({
   const { openAssistant } = useAssistant();
   const [input, setInput] = useState("");
   const [say, setSay] = useState("");
+  const [shoppingFor, setShoppingFor] = useState<string | null>(null);
 
   const matches = useMemo(
     () =>
@@ -57,12 +58,14 @@ export function Pantry({
     setInput("");
   };
 
-  const shopMissing = async (missing: string[]) => {
+  const shopMissing = async (id: string, missing: string[]) => {
     if (missing.length === 0) {
       toast.info("You already have everything for this one.");
       return;
     }
+    setShoppingFor(id);
     const res = await addToShoppingList(missing);
+    setShoppingFor(null);
     if (!res.ok) {
       toast.error(res.error);
       return;
@@ -123,7 +126,7 @@ export function Pantry({
             openAssistant({ page: "pantry", prompt: `Update my pantry from this message: ${t}` });
           }}
         >
-          <label htmlFor="pantry-ai" className="sr-only">Tell Chakula what you have</label>
+          <label htmlFor="pantry-ai" className="sr-only">Tell PikaPlan what you have</label>
           <input
             id="pantry-ai"
             value={say}
@@ -137,7 +140,7 @@ export function Pantry({
             disabled={!say.trim()}
             className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold transition hover:bg-secondary disabled:opacity-50"
           >
-            <Sparkles className="size-4" /> Ask Chakula
+            <Sparkles className="size-4" /> Ask PikaPlan
           </button>
         </form>
       </div>
@@ -180,10 +183,11 @@ export function Pantry({
               <span className="font-semibold text-accent">{m.score}%</span>
             </button>
             <button
-              className="secondary-button inline-flex shrink-0 rounded-lg border border-border px-3 py-2 text-xs font-semibold hover:bg-secondary transition sm:px-4 sm:text-sm"
-              onClick={() => void shopMissing(m.missing)}
+              className="secondary-button inline-flex shrink-0 items-center justify-center rounded-lg border border-border px-3 py-2 text-xs font-semibold hover:bg-secondary transition disabled:opacity-60 sm:px-4 sm:text-sm"
+              onClick={() => void shopMissing(m.recipe.id, m.missing)}
+              disabled={shoppingFor !== null}
             >
-              Shop missing
+              {shoppingFor === m.recipe.id ? <Loader2 className="size-4 animate-spin" /> : "Shop missing"}
             </button>
           </article>
         ))}

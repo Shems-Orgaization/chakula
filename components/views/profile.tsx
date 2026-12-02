@@ -67,7 +67,7 @@ export function ProfileComponent() {
       }, { onConflict: "id" });
       
       toast.success("Profile updated");
-      window.dispatchEvent(new Event("chakula:data-changed"));
+      window.dispatchEvent(new Event("PikaPlan:data-changed"));
       router.refresh();
     }
     setSaving(false);
@@ -144,7 +144,7 @@ export function ProfileComponent() {
     } else {
       setAvatarUrl(publicUrl);
       toast.success("Profile picture updated");
-      window.dispatchEvent(new Event("chakula:data-changed"));
+      window.dispatchEvent(new Event("PikaPlan:data-changed"));
       router.refresh();
     }
     setSaving(false);
@@ -164,7 +164,7 @@ export function ProfileComponent() {
     } else {
       setAvatarUrl(null);
       toast.success("Profile picture removed");
-      window.dispatchEvent(new Event("chakula:data-changed"));
+      window.dispatchEvent(new Event("PikaPlan:data-changed"));
       router.refresh();
     }
     setSaving(false);
@@ -174,7 +174,7 @@ export function ProfileComponent() {
     try {
       const supabase = createClient();
       await supabase.auth.signOut();
-      document.cookie = "chakula-last-active=; Max-Age=0; path=/";
+      document.cookie = "PikaPlan-last-active=; Max-Age=0; path=/";
       router.replace("/login");
       router.refresh();
     } catch (e) {

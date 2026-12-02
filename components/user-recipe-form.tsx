@@ -177,7 +177,7 @@ export function UserRecipeForm({ recipe, onClose, onSaved, onDraftWithAi }: User
                 onClick={() => onDraftWithAi(name.trim())}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline disabled:opacity-50"
               >
-                <Sparkles className="size-3.5" /> Let Chakula write this recipe
+                <Sparkles className="size-3.5" /> Let PikaPlan write this recipe
               </button>
             )}
 

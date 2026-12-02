@@ -27,7 +27,7 @@ import type {
 } from "@/lib/assistant-types";
 import { AssistantPanel } from "./assistant-panel";
 
-const notifyDataChanged = () => window.dispatchEvent(new Event("chakula:data-changed"));
+const notifyDataChanged = () => window.dispatchEvent(new Event("PikaPlan:data-changed"));
 
 type OpenArgs = { page?: AssistantPage; prompt?: string; context?: AssistantContext };
 type Ctx = { openAssistant: (args?: OpenArgs) => void; registerFilters: (fn: FilterHandler | null) => void };

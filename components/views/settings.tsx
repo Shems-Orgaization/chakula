@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { authErrorMessage } from "@/lib/messages";
 import type { User } from "@supabase/supabase-js";
 import { Loader2, Plus, X, Check, Moon, Sun, Wallet, AlertTriangle } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -55,10 +56,14 @@ export function SettingsComponent({ userBudget, setUserBudget, dark, setDark }: 
     setSaving(true);
     const supabase = createClient();
 
-    const cleanBudget = Number(budget);
-    if (!isNaN(cleanBudget) && cleanBudget >= 0) {
-      setUserBudget(cleanBudget);
+    const raw = budget.trim();
+    const cleanBudget = Number(raw);
+    if (raw === "" || !Number.isFinite(cleanBudget) || cleanBudget < 0 || cleanBudget > 1_000_000) {
+      toast.error("Enter a daily budget between KES 0 and 1,000,000.");
+      setSaving(false);
+      return;
     }
+    setUserBudget(Math.round(cleanBudget));
 
     const { error } = await supabase.auth.updateUser({
       data: {
@@ -68,7 +73,7 @@ export function SettingsComponent({ userBudget, setUserBudget, dark, setDark }: 
     });
 
     if (error) {
-      toast.error(error.message);
+      toast.error(authErrorMessage(error));
     } else {
       toast.success("Preferences updated");
       router.refresh();
@@ -116,7 +121,7 @@ export function SettingsComponent({ userBudget, setUserBudget, dark, setDark }: 
           <section className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
             <h2 className="font-serif text-xl border-b border-border pb-4 mb-4">Dietary Preferences</h2>
             <p className="text-sm text-muted-foreground mb-6">
-              Chakula Assistant uses this to personalise meal suggestions.
+              PikaPlan Assistant uses this to personalise meal suggestions.
             </p>
             <EditableChipGroup
               options={DIETARY_OPTIONS}
@@ -133,7 +138,7 @@ export function SettingsComponent({ userBudget, setUserBudget, dark, setDark }: 
               <AlertTriangle className="size-5 text-highlight" />
             </h2>
             <p className="text-sm text-muted-foreground mb-6">
-              Chakula Assistant hides recipes whose ingredients match these. Recipe data is incomplete, so always read the ingredients yourself.
+              PikaPlan Assistant hides recipes whose ingredients match these. Recipe data is incomplete, so always read the ingredients yourself.
             </p>
             <EditableChipGroup
               options={ALLERGY_OPTIONS}

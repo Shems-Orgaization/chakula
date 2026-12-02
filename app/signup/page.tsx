@@ -1,4 +1,3 @@
-// app/signup/page.tsx
 "use client";
 
 import { FormEvent, useState } from "react";
@@ -35,13 +34,12 @@ export default function SignupPage() {
     if (password !== confirm) return setError(MESSAGES.auth.passwordMismatch);
 
     setLoading(true);
+
     const { data, error: authError } = await createClient().auth.signUp({
       email,
       password,
       options: {
-        emailRedirectTo:
-          process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ||
-          `${window.location.origin}/auth/callback`,
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=/login?confirmed=1`,
         data: { display_name: name.trim() },
       },
     });
@@ -55,11 +53,13 @@ export default function SignupPage() {
       return setError(MESSAGES.network.generic);
     }
 
-    if (data.session) router.replace("/dashboard");
-    else
+    if (data.session) {
+      router.replace("/dashboard");
+    } else {
       setMessage(
         "Account created. Check your email to confirm your account, then sign in.",
       );
+    }
   }
 
   return (

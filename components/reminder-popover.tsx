@@ -345,7 +345,7 @@ export function ReminderPopover({ onClose, onOpenPlanner }: ReminderPopoverProps
           {/* Push notification CTA */}
           <div className="border-t border-border bg-secondary/30 p-4">
             <p className="text-xs text-muted-foreground">
-              💡 In-app reminders only. We'll notify you here while you're using Chakula.
+              💡 In-app reminders only. We'll notify you here while you're using PikaPlan.
             </p>
           </div>
         </div>

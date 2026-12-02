@@ -1,4 +1,3 @@
-// app/reset-password/page.tsx
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
@@ -7,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { MESSAGES, authErrorMessage } from "@/lib/messages";
 import type { AuthChangeEvent } from "@supabase/supabase-js";
+import { AuthShell, PasswordField, FormMessage, SubmitButton } from "@/components/auth-shell";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -19,103 +19,101 @@ export default function ResetPasswordPage() {
 
   useEffect(() => {
     const supabase = createClient();
-    const { data } = supabase.auth.onAuthStateChange(
-      (event: AuthChangeEvent) => {
-        if (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN")
-          setReady(true);
-      },
-    );
-    void supabase.auth
-      .getSession()
-      .then(({ data }: { data: { session: unknown } }) =>
-        setReady(Boolean(data.session)),
-      );
-    return () => data.subscription.unsubscribe();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event: AuthChangeEvent) => {
+      if (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") {
+        setReady(true);
+      }
+    });
+
+    // Also check current session in case the event already fired
+    void supabase.auth.getSession().then((result: { data: { session: unknown } }) => {
+      if (result.data.session) setReady(true);
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError("");
     setMessage("");
-    
-    if (password.length < 8) return setError(MESSAGES.auth.passwordTooShort);
-    if (password !== confirm) return setError(MESSAGES.auth.passwordMismatch);
-    
+
+    if (password.length < 8) {
+      return setError(MESSAGES.auth?.passwordTooShort ?? "Password must be at least 8 characters.");
+    }
+    if (password !== confirm) {
+      return setError(MESSAGES.auth?.passwordMismatch ?? "Passwords do not match.");
+    }
+
     setLoading(true);
     const { error } = await createClient().auth.updateUser({ password });
     setLoading(false);
-    
+
     if (error) {
       return setError(authErrorMessage(error));
     }
-    
-    setMessage("Password updated. Redirecting you to your dashboard…");
+
+    setMessage("Password updated. Taking you to your dashboard…");
     setTimeout(() => {
       router.replace("/dashboard");
     }, 900);
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-5">
-      <form onSubmit={submit} className="panel w-full max-w-md p-6 sm:p-8 border border-border/60 rounded-2xl bg-card">
-        <p className="eyebrow text-accent">account recovery</p>
-        <h1 className="mt-3 font-serif text-4xl">Choose a new password.</h1>
-        <p className="mt-3 leading-6 text-muted-foreground">
-          Use at least 8 characters to keep your account secure.
-        </p>
-        
+    <AuthShell
+      variant="login"
+      headline="Choose a new password"
+      text="Pick something strong and unique. You’ll be signed in right after."
+    >
+      <form onSubmit={submit} className="space-y-5">
+        <div className="text-center">
+          <p className="text-xs font-semibold uppercase tracking-wider text-accent">Account recovery</p>
+          <h1 className="mt-2 font-serif text-3xl tracking-tight sm:text-4xl">Set a new password</h1>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            Use at least 8 characters. A mix of letters, numbers and symbols is best.
+          </p>
+        </div>
+
         {ready ? (
           <>
-            <label className="field-label mt-8 block">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">New password</span>
-              <input
-                className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 outline-none focus:border-accent"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="new-password"
-              />
-            </label>
-            <label className="field-label mt-4 block">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Confirm password</span>
-              <input
-                className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 outline-none focus:border-accent"
-                type="password"
-                required
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                autoComplete="new-password"
-              />
-            </label>
-            <button className="primary-button mt-6 w-full rounded-xl bg-accent px-5 py-3 font-semibold text-accent-foreground hover:opacity-90 disabled:opacity-60 transition" disabled={loading}>
-              {loading ? "Updating…" : "Update password"}
-            </button>
+            <PasswordField
+              id="password"
+              label="New password"
+              value={password}
+              onChange={setPassword}
+              autoComplete="new-password"
+              hint="Minimum 8 characters"
+            />
+            <PasswordField
+              id="confirm"
+              label="Confirm new password"
+              value={confirm}
+              onChange={setConfirm}
+              autoComplete="new-password"
+            />
+
+            {error && <FormMessage kind="error">{error}</FormMessage>}
+            {message && <FormMessage kind="success">{message}</FormMessage>}
+
+            <SubmitButton loading={loading} loadingText="Updating…">
+              Update password
+            </SubmitButton>
           </>
         ) : (
-          <p className="mt-8 text-sm text-muted-foreground">
-            Open the reset link from your email to continue.
-          </p>
+          <FormMessage kind="info">
+            Open the reset link from your email to continue. If the link has expired, request a new one.
+          </FormMessage>
         )}
-        
-        {error && (
-          <p className="mt-4 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive" role="alert">
-            {error}
-          </p>
-        )}
-        {message && (
-          <p className="mt-4 rounded-xl border border-green-500/30 bg-green-50 px-4 py-3 text-sm text-green-700 dark:bg-green-950/20 dark:text-green-400" role="status">
-            {message}
-          </p>
-        )}
-        
-        <Link
-          className="mt-5 block text-center text-sm font-semibold text-accent hover:underline"
-          href="/login"
-        >
-          Back to sign in
-        </Link>
+
+        <p className="text-center text-sm">
+          <Link href="/login" className="font-semibold text-accent hover:underline">
+            Back to sign in
+          </Link>
+        </p>
       </form>
-    </main>
+    </AuthShell>
   );
 }
