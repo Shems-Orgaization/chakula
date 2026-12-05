@@ -567,7 +567,7 @@ export function FoodApp({
               {view === "detail" && selected && <Detail key={selected.id} recipe={selected} catalog={catalog} pantry={pantry} favorite={favorites.includes(selected.id)} toggle={() => toggle(selected.id)} cook={() => cook(selected)} open={open} images={viewImages} onImageChange={setImageOverrides} onGlobalImageChange={setGlobalImage} canEditImage={process.env.NEXT_PUBLIC_RECIPE_IMAGE_MODE !== "global" || isAdmin} />}
               {view === "planner" && <Planner key={`planner-${planVersion}`} recipes={catalog} open={open} shopping={shopping} setShopping={setShopping} pantry={pantry} images={viewImages} />}
               {view === "meals" && <Meals catalog={catalog} loved={loved} history={history} open={open} images={viewImages} />}
-              {view === "shopping" && <Shopping key={`shopping-${shopVersion}`} items={shopping} setItems={setShopping} />}
+              {view === "shopping" && <Shopping key={`shopping-${shopVersion}`} items={shopping} setItems={setShopping} userBudget={userBudget} setUserBudget={setUserBudget} />}
               {view === "profile" && <ProfileComponent />}
               {view === "settings" && <SettingsComponent userBudget={userBudget} setUserBudget={setUserBudget} dark={dark} setDark={setDark} />}
               </>

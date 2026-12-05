@@ -1,5 +1,7 @@
 // lib/assistant-types.ts
 
+export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export type AssistantPage =
   | "dashboard"
   | "explore"
@@ -9,6 +11,7 @@ export type AssistantPage =
   | "shopping"
   | "surprise"
   | "meals"
+  | "budget"
   | "other";
 
 export type AssistantContext = {
@@ -19,6 +22,7 @@ export type AssistantContext = {
   recent?: string[];
   recipeId?: string;
   date?: string;
+  tz?: string;
 };
 
 export type RecipeCard = {
@@ -86,6 +90,8 @@ export type AssistantResponse = {
   recipes: RecipeCard[];
   actions: AssistantAction[];
   remaining: number;
+  chatId: string | null;
+  messageId: string | null;
 };
 
 export type ChatMessage = {
@@ -95,4 +101,15 @@ export type ChatMessage = {
   recipes?: RecipeCard[];
   actions?: AssistantAction[];
   error?: boolean;
+};
+
+export type ChatSummary = { id: string; title: string; page: string; updated_at: string };
+
+export type StoredMessage = {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+  recipes: RecipeCard[];
+  actions: AssistantAction[];
+  applied: Record<string, "applied" | "undone">;
 };

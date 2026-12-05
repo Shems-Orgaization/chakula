@@ -98,11 +98,12 @@ export async function POST(request: NextRequest) {
 
   const source = body.source === "recipe" ? "recipe" : "manual";
 
-  // Per-user cap
+  // Per-user cap (only counts active/unchecked items)
   const { count, error: countErr } = await supabase
     .from("user_shopping_items")
     .select("id", { count: "exact", head: true })
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    .eq("checked", false);
   if (countErr) return errJson("Unable to add.", "db_error", 500);
 
   // Bulk
@@ -289,6 +290,16 @@ export async function DELETE(request: NextRequest) {
     const owned = await verifyListOwned(supabase, listId, user.id);
     if (owned === "error") return errJson("Unable to delete.", "db_error", 500);
     if (owned === "missing") return errJson("List not found.", "not_found", 404);
+
+    // Bought, priced items leave the list but stay in Budget history.
+    const { error: keepErr } = await supabase
+      .from("user_shopping_items")
+      .update({ list_id: null, updated_at: new Date().toISOString() })
+      .eq("user_id", user.id)
+      .eq("list_id", listId)
+      .eq("checked", true)
+      .not("actual_price", "is", null);
+    if (keepErr) return errJson("Unable to delete.", "db_error", 500);
 
     let query = supabase
       .from("user_shopping_items")
