@@ -112,3 +112,26 @@ export function scaledCost(
   const factor = Math.max(1, plannedServings) / Math.max(1, recipeServings);
   return { min: Math.round(cost.min * factor), max: Math.round(cost.max * factor) };
 }
+
+// ---------- Budget report (shared by /api/budget, the assistant and the Budget tab) ----------
+export type BudgetPeriod = "week" | "month" | "year";
+export const BUDGET_PERIODS: BudgetPeriod[] = ["week", "month", "year"];
+
+export interface BudgetBucket { key: string; label: string; days: number; spent: number; planned: number }
+export interface BudgetHistoryEntry { anchor: string; label: string; start: string; end: string; days: number; spent: number }
+
+export interface BudgetReport {
+  period: BudgetPeriod;
+  start: string; // first local day of the period (YYYY-MM-DD)
+  end: string; // last local day
+  days: number;
+  today: string; // user's local today
+  spent: number; // REAL: bought items with a price
+  previousSpent: number;
+  planned: { min: number; max: number; mid: number; meals: number }; // ESTIMATE
+  unpricedBought: number; // bought without a price → not counted in spent
+  buckets: BudgetBucket[]; // days (week/month) or months (year)
+  byCategory: { category: string; amount: number }[];
+  topItems: { name: string; amount: number; count: number }[];
+  history: BudgetHistoryEntry[]; // 6 periods, oldest → newest (last = this one)
+}

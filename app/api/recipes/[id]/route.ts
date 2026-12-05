@@ -3,7 +3,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 const ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -12,12 +11,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
   const supabase = await createClient();
 
-  // Query by id if it's a UUID, otherwise query by slug.
-  // This avoids PostgREST `or` filter parsing issues entirely.
-  let query = supabase.from("recipes").select("*").eq("is_published", true).limit(1);
-  query = UUID_RE.test(id) ? query.eq("id", id) : query.eq("slug", id);
-
-  const { data, error } = await query.maybeSingle();
+  // Try the id first, then fall back to the slug
+  const base = () => supabase.from("recipes").select("*").eq("is_published", true).limit(1);
+  let { data, error } = await base().eq("id", id).maybeSingle();
+  if (!error && !data) ({ data, error } = await base().eq("slug", id).maybeSingle());
 
   if (error) return NextResponse.json({ error: "Recipe not found", code: "not_found" }, { status: 404 });
   if (!data) return NextResponse.json({ error: "Recipe not found", code: "not_found" }, { status: 404 });

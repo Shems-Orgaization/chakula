@@ -16,6 +16,7 @@ import {
   estimateLine, formatKes, fromCents, lineCents, listTotals, parseKes,
   MAX_LIST_BUDGET, MAX_PRICE, MAX_QTY,
 } from "@/lib/budget";
+import { BudgetView } from "@/components/views/budget";
 
 type Period = "today" | "week" | "month" | "custom" | "event";
 type Filter = "all" | "pending" | "done";
@@ -52,6 +53,8 @@ type ItemPatch = Partial<Pick<ShoppingItem, "checked" | "ingredient_name" | "qua
 interface ShoppingProps {
   items: string[];
   setItems: (items: string[] | ((prev: string[]) => string[])) => void;
+  userBudget: number;
+  setUserBudget: (n: number) => void;
 }
 
 const CATEGORIES: { key: string; label: string; icon: LucideIcon }[] = [
@@ -108,7 +111,37 @@ function endFor(period: Period, start: string, end: string): string | null {
 
 const card = "rounded-3xl border border-border bg-card";
 
-export function Shopping({ setItems: setLegacyItems }: ShoppingProps) {
+export function Shopping({ setItems, userBudget, setUserBudget }: ShoppingProps) {
+  const [tab, setTab] = useState<"lists" | "budget">("lists");
+  const tabs = [
+    { key: "lists", label: "Lists", Icon: ShoppingCart },
+    { key: "budget", label: "Budget", Icon: Wallet },
+  ] as const;
+  return (
+    <div className="flex flex-col gap-6">
+      <div role="tablist" aria-label="Shopping sections" className="flex w-full gap-1 rounded-2xl border border-border bg-card p-1 sm:w-fit">
+        {tabs.map(({ key, label, Icon }) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            onClick={() => setTab(key)}
+            className={`inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition sm:flex-none ${tab === key ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}
+          >
+            <Icon className="size-4" /> {label}
+          </button>
+        ))}
+      </div>
+      <div hidden={tab !== "lists"}>
+        <ShoppingLists setItems={setItems} />
+      </div>
+      {tab === "budget" && <BudgetView userBudget={userBudget} setUserBudget={setUserBudget} />}
+    </div>
+  );
+}
+
+function ShoppingLists({ setItems: setLegacyItems }: Pick<ShoppingProps, "setItems">) {
   const { openAssistant } = useAssistant();
   const [lists, setLists] = useState<ShoppingList[]>([]);
   const [activeListId, setActiveListId] = useState<string | null>(null);
@@ -287,8 +320,7 @@ export function Shopping({ setItems: setLegacyItems }: ShoppingProps) {
   const deleteList = async () => {
     if (!activeList || listBusy) return;
     setMenuOpen(false);
-    const money = totals.spent > 0 ? ` ${formatKes(totals.spent)} of recorded spending is deleted too.` : "";
-    if (!confirm(`Delete "${activeList.name}" and all its items?${money} This cannot be undone.`)) return;
+    if (!confirm(`Delete "${activeList.name}" and its items? Bought items with prices stay in your Budget history. This cannot be undone.`)) return;
     setListBusy("delete");
     const res = await apiClient(`/api/shopping-lists?id=${activeList.id}`, { method: "DELETE" });
     setListBusy(null);
@@ -354,8 +386,7 @@ export function Shopping({ setItems: setLegacyItems }: ShoppingProps) {
   const clearBought = async () => {
     const bought = items.filter((i) => i.checked).length;
     if (!activeListId || clearing || bought === 0) return;
-    const money = totals.spent > 0 ? ` ${formatKes(totals.spent)} of recorded spending is deleted too.` : "";
-    if (!confirm(`Remove ${bought} bought item${bought === 1 ? "" : "s"}?${money}`)) return;
+    if (!confirm(`Remove ${bought} bought item${bought === 1 ? "" : "s"} from this list? Their spending stays in your Budget history.`)) return;
     setClearing(true);
     const res = await apiClient(`/api/shopping?clear_checked=true&list_id=${activeListId}`, { method: "DELETE" });
     setClearing(false);

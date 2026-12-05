@@ -238,6 +238,23 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ success: true });
   }
 
+  // Keep spending history, then remove the rest of the list's items explicitly.
+  const { error: keepErr } = await supabase
+    .from("user_shopping_items")
+    .update({ list_id: null })
+    .eq("user_id", user.id)
+    .eq("list_id", id)
+    .eq("checked", true)
+    .not("actual_price", "is", null);
+  if (keepErr) return errJson("Unable to delete.", "db_error", 500);
+
+  const { error: itemsErr } = await supabase
+    .from("user_shopping_items")
+    .delete()
+    .eq("user_id", user.id)
+    .eq("list_id", id);
+  if (itemsErr) return errJson("Unable to delete.", "db_error", 500);
+
   const { error } = await supabase
     .from("shopping_lists")
     .delete()
